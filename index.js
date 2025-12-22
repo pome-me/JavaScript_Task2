@@ -12,6 +12,15 @@ let current = "";      //計算用の数字
 let firstNum = null;   //最初の数字
 let operator = null;   //演算子
 
+function formatResult(value) {
+  if (!Number.isFinite(value)) return "エラー";
+  
+  if (Number.isInteger(value)) {
+    return value.toString();
+  }
+  return parseFloat(value.toFixed(10)).toString();
+}
+
 
 // ０を押下したとき
 function inputZero() {
@@ -51,13 +60,13 @@ if (displayValue.length + 2 > 10) return; // 10桁までしか入力できない
 // 数字ボタンを押下したとき
 function inputNumber(num) {
   if (displayValue.length >= 10) return; // 10桁までしか入力できないようにする
-  if (displayValue === "0") {
-    displayValue = num;
-    current += num;
-  } else {
-    displayValue += num;
+  if (current === "0") {
     current = num;
+  } else {
+    current += num;
   }
+
+  displayValue += num;
   result.textContent = displayValue;
 }
 
@@ -93,22 +102,20 @@ function handleOperator(op) {
 
   const num = Number(current);
 
-  //すでに計算済みで、次の演算子が来たときは計算する
-  if (firstNum !== null && operator !== null) {
+  if (firstNum === null) {
+    firstNum = num;
+  } else if (operator !== null){
     if (operator === "+") firstNum += num;
     else if (operator === "-") firstNum -= num;
     else if (operator === "*") firstNum *= num;
     else if (operator === "/") firstNum = num === 0 ? "エラー" : firstNum / num;
-
-    displayValue = firstNum.toString();
-    result.textContent = displayValue;
-  }else {
-    firstNum = num;
   }
+
+   const formatted = formatResult(firstNum);
 
   operator = op;
   current = "";
-  displayValue += op;
+  displayValue = formatted + op;
   result.textContent = displayValue;
 }
 
@@ -135,7 +142,7 @@ equal.addEventListener("click", () => {
       value = secondNum === 0 ? "エラー" : firstNum / secondNum; 
     }
 
-    let valueStr = value.toString();
+    let valueStr = formatResult(value);
 
     if (valueStr.includes(".") && valueStr.length > 10) {// 計算結果が小数点を含め１０桁より大きい時、有効数字10桁で四捨五入
       valueStr = Number(value).toPrecision(10).replace(/\.0+$/, "");
@@ -146,8 +153,8 @@ equal.addEventListener("click", () => {
     }
     
     result.textContent = valueStr;  //計算結果を表示
-    current = value.toString();  //結果を次の計算に利用可能にする
-    displayValue = value.toString();
+    current = valueStr;  //結果を次の計算に利用可能にする
+    displayValue = valueStr;
     firstNum = null;
     operator = null;
 });
